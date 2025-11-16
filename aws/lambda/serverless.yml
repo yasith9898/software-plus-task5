@@ -1,0 +1,54 @@
+service: bmad-agent
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: ${opt:region, 'us-east-1'}
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  timeout: 30
+  environment:
+    NODE_ENV: production
+    OPENAI_API_KEY: ${ssm:/bmad/openai-api-key}
+    DB_URI: ${ssm:/bmad/db-uri}
+    VECTOR_DB_API: ${ssm:/bmad/vector-db-api}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - ssm:GetParameter
+            - ssm:GetParameters
+            - secretsmanager:GetSecretValue
+          Resource:
+            - arn:aws:ssm:${self:provider.region}:*:parameter/bmad/*
+            - arn:aws:secretsmanager:${self:provider.region}:*:secret:bmad/*
+
+functions:
+  agent:
+    handler: aws/lambda/handler.handler
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: ANY
+          cors: true
+      - httpApi:
+          path: /
+          method: ANY
+          cors: true
+    reservedConcurrency: 10
+
+plugins:
+  - serverless-offline
+
+resources:
+  Resources:
+    # CloudWatch Log Group
+    AgentLogGroup:
+      Type: AWS::Logs::LogGroup
+      Properties:
+        LogGroupName: /aws/lambda/${self:provider.stage}-bmad-agent
+        RetentionInDays: 14
+

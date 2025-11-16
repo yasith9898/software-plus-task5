@@ -1,0 +1,36 @@
+{
+    "serviceName": "bmad-agent-service",
+    "cluster": "bmad-cluster",
+    "taskDefinition": "bmad-agent",
+    "desiredCount": 2,
+    "launchType": "FARGATE",
+    "networkConfiguration": {
+        "awsvpcConfiguration": {
+            "subnets": [
+                "subnet-xxxxxxxxx",
+                "subnet-yyyyyyyyy"
+            ],
+            "securityGroups": [
+                "sg-xxxxxxxxx"
+            ],
+            "assignPublicIp": "ENABLED"
+        }
+    },
+    "loadBalancers": [
+        {
+            "targetGroupArn": "arn:aws:elasticloadbalancing:REGION:ACCOUNT_ID:targetgroup/bmad-agent-tg/xxxxxxxxx",
+            "containerName": "bmad-agent",
+            "containerPort": 8080
+        }
+    ],
+    "deploymentConfiguration": {
+        "maximumPercent": 200,
+        "minimumHealthyPercent": 100,
+        "deploymentCircuitBreaker": {
+            "enable": true,
+            "rollback": true
+        }
+    },
+    "healthCheckGracePeriodSeconds": 60,
+    "enableExecuteCommand": true
+}

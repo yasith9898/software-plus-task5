@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  bmad-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bmad-agent
+    ports:
+      - "8080:8080"
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DB_URI=${DB_URI:-mongodb://mongo:27017}
+      - VECTOR_DB_API=${VECTOR_DB_API}
+    env_file:
+      - .env
+    volumes:
+      # Mount logs directory if needed
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:8080/', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - bmad-network
+
+  # Optional: MongoDB service (if using local MongoDB)
+  mongo:
+    image: mongo:7
+    container_name: bmad-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=bmad
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - bmad-network
+    profiles:
+      - with-db  # Use: docker-compose --profile with-db up
+
+networks:
+  bmad-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
+

@@ -1,0 +1,419 @@
+{
+  "info": {
+    "name": "HR Agent Workflow Automation",
+    "description": "Automated HR Agent workflows using BMAD API endpoints. This collection demonstrates how to automate common HR processes including onboarding, employee queries, performance reviews, and leave management.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "bmad-method-hr"
+  },
+  "item": [
+    {
+      "name": "1. Agent Initialization",
+      "item": [
+        {
+          "name": "Start HR Agent Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('session_id', response.sessionId);",
+                  "    pm.environment.set('agent_status', 'running');",
+                  "    console.log('HR Agent started with session:', response.sessionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"hr-session-{{$timestamp}}\",\n  \"agentType\": \"hr\",\n  \"department\": \"Human Resources\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/start",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "start"]
+            },
+            "description": "Initialize HR Agent session. This must be called first before any HR workflows."
+          }
+        },
+        {
+          "name": "Check Agent Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agent/status",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "status"]
+            },
+            "description": "Verify HR Agent is running before executing workflows"
+          }
+        }
+      ],
+      "description": "Initialize and verify HR Agent session"
+    },
+    {
+      "name": "2. Employee Onboarding Workflow",
+      "item": [
+        {
+          "name": "Trigger Onboarding Workflow",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('onboarding_id', response.workflowId);",
+                  "    console.log('Onboarding workflow triggered:', response.workflowId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workflowId\": \"hr-onboarding\",\n  \"employeeData\": {\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@company.com\",\n    \"department\": \"Engineering\",\n    \"position\": \"Software Engineer\",\n    \"startDate\": \"2024-01-15\"\n  },\n  \"tasks\": [\n    \"setup-account\",\n    \"assign-buddy\",\n    \"schedule-orientation\",\n    \"create-access-credentials\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/workflow",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "workflow"]
+            },
+            "description": "Automate new employee onboarding process"
+          }
+        },
+        {
+          "name": "Query Onboarding Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What is the status of onboarding for {{onboarding_id}}?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/query",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "query"]
+            }
+          }
+        }
+      ],
+      "description": "Automated employee onboarding workflow"
+    },
+    {
+      "name": "3. Employee Query Automation",
+      "item": [
+        {
+          "name": "Query Employee Information",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What are the leave policies for full-time employees?\",\n  \"context\": \"hr-query\",\n  \"employeeId\": \"EMP001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/query",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "query"]
+            },
+            "description": "Query HR policies, employee data, or company information"
+          }
+        },
+        {
+          "name": "Query Benefits Information",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What health insurance options are available for employees?\",\n  \"context\": \"benefits\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/query",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "query"]
+            }
+          }
+        },
+        {
+          "name": "Query Training Requirements",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What mandatory training courses are required for new managers?\",\n  \"context\": \"training\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/query",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "query"]
+            }
+          }
+        }
+      ],
+      "description": "Automated HR queries for employee self-service"
+    },
+    {
+      "name": "4. Performance Review Workflow",
+      "item": [
+        {
+          "name": "Trigger Performance Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workflowId\": \"hr-performance-review\",\n  \"reviewData\": {\n    \"employeeId\": \"EMP001\",\n    \"reviewPeriod\": \"Q4-2024\",\n    \"reviewerId\": \"MGR001\",\n    \"type\": \"annual\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/workflow",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "workflow"]
+            },
+            "description": "Automate performance review process"
+          }
+        },
+        {
+          "name": "Query Review Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What is the status of performance review for employee EMP001?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/query",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "query"]
+            }
+          }
+        }
+      ],
+      "description": "Automated performance review workflows"
+    },
+    {
+      "name": "5. Leave Management Workflow",
+      "item": [
+        {
+          "name": "Request Leave Workflow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workflowId\": \"hr-leave-request\",\n  \"leaveData\": {\n    \"employeeId\": \"EMP001\",\n    \"leaveType\": \"annual\",\n    \"startDate\": \"2024-02-01\",\n    \"endDate\": \"2024-02-05\",\n    \"reason\": \"Personal vacation\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/workflow",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "workflow"]
+            },
+            "description": "Automate leave request processing"
+          }
+        },
+        {
+          "name": "Query Leave Balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What is the leave balance for employee EMP001?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/query",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "query"]
+            }
+          }
+        }
+      ],
+      "description": "Automated leave management workflows"
+    },
+    {
+      "name": "6. Offboarding Workflow",
+      "item": [
+        {
+          "name": "Trigger Offboarding Workflow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workflowId\": \"hr-offboarding\",\n  \"employeeData\": {\n    \"employeeId\": \"EMP001\",\n    \"lastWorkingDate\": \"2024-03-31\",\n    \"reason\": \"Resignation\"\n  },\n  \"tasks\": [\n    \"revoke-access\",\n    \"exit-interview\",\n    \"final-payroll\",\n    \"return-equipment\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/workflow",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "workflow"]
+            },
+            "description": "Automate employee offboarding process"
+          }
+        }
+      ],
+      "description": "Automated employee offboarding workflows"
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "session_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "onboarding_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "agent_status",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Ensure agent is running before executing requests",
+          "if (pm.environment.get('agent_status') !== 'running' && pm.request.name !== 'Start HR Agent Session') {",
+          "    console.warn('Warning: Agent may not be running. Consider starting the agent first.');",
+          "}"
+        ]
+      }
+    }
+  ]
+}
+
